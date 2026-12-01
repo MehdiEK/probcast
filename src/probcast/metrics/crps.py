@@ -45,9 +45,7 @@ def crps_ensemble(
     ranks = np.arange(1, member_count + 1, dtype=np.float64)
     coefficients = 2.0 * ranks - member_count - 1.0
     pairwise_sum_half = np.sum(sorted_members * coefficients, axis=-1)
-    denominator = (
-        member_count * (member_count - 1) if fair else member_count**2
-    )
+    denominator = member_count * (member_count - 1) if fair else member_count**2
     with np.errstate(invalid="ignore"):
         scores = np.mean(np.abs(members - y_values[..., None]), axis=-1)
         scores -= pairwise_sum_half / denominator
