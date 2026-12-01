@@ -34,6 +34,34 @@ def check_quantile_inputs(
     return y, q_pred, taus
 
 
+def check_crps_ensemble_inputs(
+    y_true: ArrayLike, ens: ArrayLike, fair: bool
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Validate observations, ensemble members, and the estimator option."""
+    y = _as_float_array("y_true", y_true)
+    members = _as_float_array("ens", ens)
+
+    if not isinstance(fair, (bool, np.bool_)):
+        raise TypeError(f"fair must be a bool; got {fair!r}")
+    if members.ndim == 0:
+        raise ValueError("ens must have at least 1 dimension")
+    if members.shape[-1] == 0:
+        raise ValueError("ens must contain at least one ensemble member")
+    if members.shape[:-1] != y.shape:
+        raise ValueError(
+            "ens leading dimensions must match y_true; "
+            f"got {members.shape[:-1]} and {y.shape}"
+        )
+    if fair and members.shape[-1] == 1:
+        raise ValueError("fair=True requires at least two ensemble members")
+
+    for name, array in (("y_true", y), ("ens", members)):
+        if np.isinf(array).any():
+            raise ValueError(f"{name} must not contain infinite values")
+
+    return y, members
+
+
 def _as_float_array(name: str, values: ArrayLike) -> NDArray[np.float64]:
     try:
         return np.asarray(values, dtype=float)
