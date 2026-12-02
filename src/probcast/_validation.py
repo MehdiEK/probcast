@@ -34,6 +34,38 @@ def check_quantile_inputs(
     return y, q_pred, taus
 
 
+def check_pit_inputs(
+    y_true: ArrayLike,
+    y_pred: ArrayLike,
+    quantiles: ArrayLike,
+    *,
+    sort_quantiles: bool = False,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Validate finite, non-crossing quantile inputs for PIT calculations."""
+    y, q_pred, taus = check_quantile_inputs(y_true, y_pred, quantiles)
+
+    if not taus.size:
+        raise ValueError("quantiles must contain at least one level")
+    if not y.size:
+        raise ValueError("y_true must contain at least one observation")
+    if not isinstance(sort_quantiles, (bool, np.bool_)):
+        raise TypeError(f"sort_quantiles must be a bool; got {sort_quantiles!r}")
+
+    for name, array in (("y_true", y), ("y_pred", q_pred)):
+        if not np.isfinite(array).all():
+            raise ValueError(f"{name} must contain only finite values")
+
+    if sort_quantiles:
+        q_pred = np.sort(q_pred, axis=1)
+    elif np.any(np.diff(q_pred, axis=1) < 0):
+        raise ValueError(
+            "y_pred quantiles must be non-decreasing in each row; "
+            "pass sort_quantiles=True to sort each row"
+        )
+
+    return y, q_pred, taus
+
+
 def check_crps_ensemble_inputs(
     y_true: ArrayLike, ens: ArrayLike, fair: bool
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
