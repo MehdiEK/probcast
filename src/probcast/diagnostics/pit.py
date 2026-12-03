@@ -107,9 +107,7 @@ def pit_values(
         flat = has_equal & (first_equal != last_equal)
         point = has_equal & ~flat
         values[point] = taus[first_equal[point]]
-        values[flat] = rng.uniform(
-            taus[first_equal[flat]], taus[last_equal[flat]]
-        )
+        values[flat] = rng.uniform(taus[first_equal[flat]], taus[last_equal[flat]])
 
     # Count forecasts strictly below each observation. This gives its
     # insertion point in the sorted quantile row without looping over samples.
@@ -139,8 +137,7 @@ def pit_values(
         right = insertion[rows]
         left = right - 1
         values[rows] = taus[left] + (y[rows] - q_pred[rows, left]) * (
-            (taus[right] - taus[left])
-            / (q_pred[rows, right] - q_pred[rows, left])
+            (taus[right] - taus[left]) / (q_pred[rows, right] - q_pred[rows, left])
         )
 
     return values

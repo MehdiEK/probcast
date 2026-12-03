@@ -175,9 +175,7 @@ def test_pit_histogram_calibrated_normal_is_approximately_uniform():
     observations = rng.standard_normal(30_000)
     forecasts = np.broadcast_to(norm.ppf(levels), (observations.size, levels.size))
 
-    result = pit_histogram(
-        observations, forecasts, levels, n_bins=10, random_state=10
-    )
+    result = pit_histogram(observations, forecasts, levels, n_bins=10, random_state=10)
 
     assert np.all(np.abs(result.density - 1.0) < 0.08)
 
