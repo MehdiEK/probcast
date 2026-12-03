@@ -2,15 +2,11 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from probcast._validation import check_pit_inputs
-
-if TYPE_CHECKING:
-    import pandas as pd
 
 
 @dataclass(frozen=True)
@@ -22,23 +18,6 @@ class PitHistogram:
     bin_edges: NDArray[np.float64]
     n_obs: int
     expected_count: float
-
-    def to_frame(self) -> pd.DataFrame:
-        """Return histogram bins as a pandas DataFrame.
-
-        Pandas is imported only when this method is called.
-        """
-        import pandas as pd
-
-        return pd.DataFrame(
-            {
-                "bin_left": self.bin_edges[:-1],
-                "bin_right": self.bin_edges[1:],
-                "counts": self.counts,
-                "density": self.density,
-                "expected_count": self.expected_count,
-            }
-        )
 
 
 def pit_values(

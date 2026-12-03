@@ -152,22 +152,6 @@ def test_pit_histogram_rejects_non_positive_or_non_integer_bin_counts():
             pit_histogram([0.0], [[0.0]], [0.5], n_bins=n_bins)
 
 
-def test_pit_histogram_converts_to_dataframe():
-    """Expose histogram values as a dataframe without eager pandas import."""
-    frame = pit_histogram(
-        [0.0, 1.0], [[0.0, 2.0], [0.0, 2.0]], [0.25, 0.75], n_bins=2
-    ).to_frame()
-
-    assert list(frame.columns) == [
-        "bin_left",
-        "bin_right",
-        "counts",
-        "density",
-        "expected_count",
-    ]
-    assert frame["counts"].sum() == 2
-
-
 def test_pit_histogram_calibrated_normal_is_approximately_uniform():
     """Produce near-uniform densities for calibrated forecasts on a fine grid."""
     rng = np.random.default_rng(2026)
