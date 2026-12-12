@@ -28,6 +28,10 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.4",
 ]
+notebooks = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+]
 
 [tool.ruff]
 line-length = 88
@@ -65,3 +69,7 @@ files = ["src/"]
 [[tool.mypy.overrides]]
 module = ["scipy.stats"]
 ignore_missing_imports = true
+
+[tool.uv.build-backend]
+module-name = "probcast"
+module-root = "src"
