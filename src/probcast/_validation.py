@@ -1,4 +1,4 @@
-from numbers import Real
+from numbers import Integral, Real
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -171,3 +171,68 @@ def check_interval_inputs_with_alpha(
         raise ValueError(f"alpha must be finite and in (0, 1); got {alpha_value}")
 
     return y, lo, hi, alpha_value
+
+
+def check_dm_test_inputs(
+    scores_a: ArrayLike,
+    scores_b: ArrayLike,
+    h: int,
+    lags: int | None,
+    alternative: str,
+    hln: bool,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], int, int | None, str, bool]:
+    """Validate and convert inputs for a Diebold-Mariano test."""
+    a = _as_float_array("scores_a", scores_a)
+    b = _as_float_array("scores_b", scores_b)
+
+    if a.ndim != 1:
+        raise ValueError("scores_a must be 1-D")
+    if b.ndim != 1:
+        raise ValueError("scores_b must be 1-D")
+    if a.shape != b.shape:
+        raise ValueError(
+            "scores_a and scores_b must have the same length; "
+            f"got {a.shape[0]} and {b.shape[0]}"
+        )
+    if not np.isfinite(a).all():
+        raise ValueError("scores_a must contain only finite values")
+    if not np.isfinite(b).all():
+        raise ValueError("scores_b must contain only finite values")
+    if a.size < 3:
+        raise ValueError("scores_a and scores_b must contain at least 3 observations")
+
+    if isinstance(h, (bool, np.bool_)) or not isinstance(h, Integral) or h < 1:
+        raise ValueError(f"h must be an integer >= 1; got {h!r}")
+    if lags is not None and (
+        isinstance(lags, (bool, np.bool_)) or not isinstance(lags, Integral) or lags < 0
+    ):
+        raise ValueError(f"lags must be None or an integer >= 0; got {lags!r}")
+    if lags is not None and lags >= a.size:
+        raise ValueError(
+            f"lags must be less than the number of observations ({a.size})"
+        )
+    if not isinstance(alternative, str) or alternative not in (
+        "two-sided",
+        "less",
+        "greater",
+    ):
+        raise ValueError(
+            "alternative must be 'two-sided', 'less', or 'greater'; "
+            f"got {alternative!r}"
+        )
+    if not isinstance(hln, (bool, np.bool_)):
+        raise ValueError(f"hln must be a bool; got {hln!r}")
+
+    h_value = int(h)
+    lags_value = None if lags is None else int(lags)
+    hln_value = bool(hln)
+
+    if hln_value:
+        n = a.size
+        factor_argument = n + 1 - 2 * h_value + h_value * (h_value - 1) / n
+        if factor_argument <= 0:
+            raise ValueError(
+                f"the HLN correction factor must be positive; got {factor_argument}"
+            )
+
+    return a, b, h_value, lags_value, alternative, hln_value
