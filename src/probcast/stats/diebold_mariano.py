@@ -110,7 +110,7 @@ def dm_test(
     >>> result.mean_diff
     -0.5
     """
-    # Check validity of the inputs 
+    # Check validity of the inputs
     a, b, h_value, lags_value, alternative_value, hln_value = check_dm_test_inputs(
         scores_a, scores_b, h, lags, alternative, hln
     )
