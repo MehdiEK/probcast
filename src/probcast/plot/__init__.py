@@ -1,7 +1,3 @@
-try:
-    import matplotlib.pyplot as plt
-except ImportError as e:
-    raise ImportError(
-        "probcast.plot requires matplotlib. "
-        "Install it with: pip install 'probcast[plot]'"
-    ) from e
+from probcast.plot.pit import plot_pit_histogram
+
+__all__ = ["plot_pit_histogram"]
