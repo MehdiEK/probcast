@@ -20,8 +20,13 @@ probcast = "probcast:master"
 requires = ["uv_build>=0.12.21,<0.13.0"]
 build-backend = "uv_build"
 
+[project.optional-dependencies]
+plot = ["matplotlib>=3.10"]
+all = ["probcast[plot]"]          # self-reference: a convenience extra
+
 [dependency-groups]
 dev = [
+    "probcast[plot]",             # so that tests/mypy can import matplotlib
     "mypy>=2.4.1",
     "pandas>=3.1.1",
     "pytest>=9.2.0",
