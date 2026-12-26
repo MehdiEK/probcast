@@ -128,7 +128,9 @@ class TestAverageWidth:
 
     def test_mixed_example_arithmetic(self):
         """Average widths 2, 1, 2, 0, and 2 to get 7/5 = 1.4."""
-        assert average_interval_width([0, 3, 2, 4, 6], [2, 4, 4, 4, 8]) == pytest.approx(1.4)
+        assert average_interval_width(
+            [0, 3, 2, 4, 6], [2, 4, 4, 4, 8]
+        ) == pytest.approx(1.4)
 
     def test_width_is_non_negative(self):
         """Return a non-negative width for valid interval bounds."""
@@ -156,7 +158,9 @@ class TestAverageWidth:
         with_miss = ([-1, 2], [0, 1], [3, 4])
 
         score = mean_winkler_score(*all_covered, alpha=0.1)
-        assert score == pytest.approx(average_interval_width(all_covered[1], all_covered[2]))
+        assert score == pytest.approx(
+            average_interval_width(all_covered[1], all_covered[2])
+        )
         assert interval_coverage(*all_covered) == 1.0
 
         score = mean_winkler_score(*with_miss, alpha=0.1)
@@ -179,11 +183,15 @@ class TestAverageWidth:
         """Accept pandas Series when installed in the test environment."""
         pandas = pytest.importorskip("pandas")
 
-        assert average_interval_width(pandas.Series([-1, 1]), pandas.Series([1, 3])) == 2.0
+        assert (
+            average_interval_width(pandas.Series([-1, 1]), pandas.Series([1, 3])) == 2.0
+        )
 
     def test_integer_and_float_inputs_match(self):
         """Convert integer inputs consistently with equivalent floats."""
-        assert average_interval_width([1, 1], [2, 4]) == average_interval_width([1.0, 1.0], [2.0, 4.0])
+        assert average_interval_width([1, 1], [2, 4]) == average_interval_width(
+            [1.0, 1.0], [2.0, 4.0]
+        )
 
     def test_supports_nd_arrays(self):
         """Average widths across all elements in N-dimensional inputs."""
