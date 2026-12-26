@@ -4,19 +4,13 @@ from probcast.metrics.intervals import (
     interval_coverage,
     mean_winkler_score,
 )
-from probcast.metrics.quantile import (
-    CoverageResult,
-    pinball_loss,
-    quantile_coverage,
-)
+from probcast.metrics.quantile import pinball_loss
 
 __all__ = [
-    "CoverageResult",
     "average_width",
     "crps_ensemble",
     "crps_from_quantiles",
     "interval_coverage",
     "mean_winkler_score",
     "pinball_loss",
-    "quantile_coverage",
 ]
