@@ -89,7 +89,7 @@ Example of expected docstring format for a quantile_coverage function :
     :param confidence : float, default=0.95
         Confidence level for the two-sided Wilson score intervals.
 
-    :return CoverageResult:
+    :return QuantileCoverageResult:
         Quantile levels, empirical coverage, deviation from each target,
         Wilson interval bounds, and the number of observations used.
 
