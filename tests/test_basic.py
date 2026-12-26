@@ -26,12 +26,12 @@ def test_import_metrics_from_package():
 def test_import_quantile_coverage_from_diagnostics():
     from probcast.diagnostics import (
         QuantileCoverageResult,
-        average_width,
+        average_interval_width,
         interval_coverage,
         quantile_coverage,
     )
 
     assert QuantileCoverageResult.__name__ == "QuantileCoverageResult"
     assert callable(quantile_coverage)
-    assert callable(average_width)
+    assert callable(average_interval_width)
     assert callable(interval_coverage)
