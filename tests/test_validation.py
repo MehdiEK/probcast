@@ -5,8 +5,41 @@ from probcast._validation import (
     check_interval_bounds,
     check_interval_inputs,
     check_interval_inputs_with_alpha,
+    check_marginal_calibration_quantile_inputs,
+    check_marginal_calibration_sample_inputs,
     check_quantile_inputs,
 )
+
+
+def test_check_marginal_calibration_sample_inputs_omits_nan_rows():
+    """Validate samples and derive thresholds after complete-row omission."""
+    y, samples, thresholds = check_marginal_calibration_sample_inputs(
+        [2.0, np.nan, 1.0],
+        [[2.0, 3.0], [0.0, 1.0], [1.0, 2.0]],
+        None,
+        "omit",
+    )
+
+    np.testing.assert_array_equal(y, [2.0, 1.0])
+    np.testing.assert_array_equal(samples, [[2.0, 3.0], [1.0, 2.0]])
+    np.testing.assert_array_equal(thresholds, [1.0, 2.0])
+
+
+def test_check_marginal_calibration_quantile_inputs_sorts_crossings():
+    """Validate quantiles and apply the existing row-sorting option."""
+    y, predictions, levels, thresholds = check_marginal_calibration_quantile_inputs(
+        [1.0],
+        [[2.0, 0.0]],
+        [0.25, 0.75],
+        [0.5],
+        "raise",
+        True,
+    )
+
+    np.testing.assert_array_equal(y, [1.0])
+    np.testing.assert_array_equal(predictions, [[0.0, 2.0]])
+    np.testing.assert_array_equal(levels, [0.25, 0.75])
+    np.testing.assert_array_equal(thresholds, [0.5])
 
 
 def test_check_quantile_inputs_converts_inputs_to_float_arrays():

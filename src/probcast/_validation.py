@@ -94,6 +94,81 @@ def check_crps_ensemble_inputs(
     return y, members
 
 
+def _check_marginal_calibration_thresholds(
+    thresholds: ArrayLike | None, y_true: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    if thresholds is None:
+        return np.unique(y_true)
+
+    values = _as_float_array("thresholds", thresholds)
+    if values.ndim != 1:
+        raise ValueError("thresholds must be 1-D")
+    if values.size == 0:
+        raise ValueError("thresholds must not be empty")
+    if not np.isfinite(values).all():
+        raise ValueError("thresholds must contain only finite values")
+    return values
+
+
+def check_marginal_calibration_sample_inputs(
+    y_true: ArrayLike,
+    samples: ArrayLike,
+    thresholds: ArrayLike | None,
+    nan_policy: str,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Validate observations, ensemble samples, thresholds, and NaN policy."""
+    y, members = check_crps_ensemble_inputs(y_true, samples, fair=False)
+    if y.ndim != 1:
+        raise ValueError("y_true must be 1-D")
+    if nan_policy not in ("raise", "omit"):
+        raise ValueError("nan_policy must be either 'raise' or 'omit'")
+
+    rows_with_nan = np.isnan(y) | np.isnan(members).any(axis=1)
+    if nan_policy == "raise" and rows_with_nan.any():
+        raise ValueError("y_true and samples must not contain NaN values")
+    if nan_policy == "omit":
+        y = y[~rows_with_nan]
+        members = members[~rows_with_nan]
+    if y.size == 0:
+        raise ValueError("no observations remain after applying nan_policy")
+
+    return y, members, _check_marginal_calibration_thresholds(thresholds, y)
+
+
+def check_marginal_calibration_quantile_inputs(
+    y_true: ArrayLike,
+    y_pred: ArrayLike,
+    quantile_levels: ArrayLike,
+    thresholds: ArrayLike | None,
+    nan_policy: str,
+    sort_quantiles: bool,
+) -> tuple[
+    NDArray[np.float64],
+    NDArray[np.float64],
+    NDArray[np.float64],
+    NDArray[np.float64],
+]:
+    """Validate marginal calibration quantiles, thresholds, and NaN policy."""
+    y, predictions, levels = check_quantile_inputs(y_true, y_pred, quantile_levels)
+    if nan_policy not in ("raise", "omit"):
+        raise ValueError("nan_policy must be either 'raise' or 'omit'")
+
+    rows_with_nan = np.isnan(y) | np.isnan(predictions).any(axis=1)
+    if nan_policy == "raise" and rows_with_nan.any():
+        raise ValueError("y_true and y_pred must not contain NaN values")
+    if nan_policy == "omit":
+        y = y[~rows_with_nan]
+        predictions = predictions[~rows_with_nan]
+    if y.size == 0:
+        raise ValueError("no observations remain after applying nan_policy")
+
+    y, predictions, levels = check_pit_inputs(
+        y, predictions, levels, sort_quantiles=sort_quantiles
+    )
+    threshold_values = _check_marginal_calibration_thresholds(thresholds, y)
+    return y, predictions, levels, threshold_values
+
+
 def _as_float_array(name: str, values: ArrayLike) -> NDArray[np.float64]:
     try:
         return np.asarray(values, dtype=float)
