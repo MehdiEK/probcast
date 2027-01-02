@@ -9,11 +9,17 @@ from probcast.diagnostics.quantile_coverage import (
     QuantileCoverageResult,
     quantile_coverage,
 )
+from probcast.diagnostics.sharpness import (
+    SharpnessResult,
+    sharpness_from_quantiles,
+    sharpness_from_samples,
+)
 
 __all__ = [
     "PitHistogram",
     "MarginalCalibrationResult",
     "QuantileCoverageResult",
+    "SharpnessResult",
     "average_interval_width",
     "interval_coverage",
     "marginal_calibration_from_quantiles",
@@ -21,4 +27,6 @@ __all__ = [
     "pit_histogram",
     "pit_values",
     "quantile_coverage",
+    "sharpness_from_quantiles",
+    "sharpness_from_samples",
 ]
