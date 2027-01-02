@@ -169,6 +169,86 @@ def check_marginal_calibration_quantile_inputs(
     return y, predictions, levels, threshold_values
 
 
+def check_sharpness_sample_inputs(
+    samples: ArrayLike, levels: ArrayLike, nan_policy: str
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Validate forecast samples, central interval levels, and NaN policy."""
+    forecasts = _check_sharpness_forecast_matrix("samples", samples, nan_policy)
+    central_levels = _check_sharpness_levels(levels, name="levels")
+    return forecasts, central_levels
+
+
+def check_sharpness_quantile_inputs(
+    quantile_values: ArrayLike,
+    quantile_levels: ArrayLike,
+    levels: ArrayLike,
+    nan_policy: str,
+    sort_quantiles: bool,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Validate quantile forecast arrays, levels, and row ordering."""
+    predictions = _check_sharpness_forecast_matrix(
+        "quantile_values", quantile_values, nan_policy
+    )
+    supplied_levels = _check_sharpness_levels(quantile_levels, name="quantile_levels")
+    central_levels = _check_sharpness_levels(levels, name="levels")
+
+    if predictions.shape[1] != supplied_levels.size:
+        raise ValueError(
+            "quantile_values must have one column per quantile level; "
+            f"got {predictions.shape[1]} columns and {supplied_levels.size} levels"
+        )
+    if not isinstance(sort_quantiles, (bool, np.bool_)):
+        raise TypeError(f"sort_quantiles must be a bool; got {sort_quantiles!r}")
+
+    if not sort_quantiles and np.any(np.diff(predictions, axis=1) < 0.0):
+        raise ValueError(
+            "quantile_values must be non-decreasing in each row; "
+            "pass sort_quantiles=True to sort each row"
+        )
+
+    return predictions, supplied_levels, central_levels
+
+
+def _check_sharpness_levels(levels: ArrayLike, *, name: str) -> NDArray[np.float64]:
+    values = _as_float_array(name, levels)
+    if values.ndim != 1:
+        raise ValueError(f"{name} must be 1-D")
+    if values.size == 0:
+        raise ValueError(f"{name} must contain at least one level")
+    if not np.isfinite(values).all():
+        raise ValueError(f"{name} must contain only finite values")
+    if not (
+        np.all(values > 0.0) and np.all(values < 1.0) and np.all(np.diff(values) > 0.0)
+    ):
+        raise ValueError(f"{name} must be strictly increasing and in (0, 1)")
+    return values
+
+
+def _check_sharpness_forecast_matrix(
+    name: str, values: ArrayLike, nan_policy: str
+) -> NDArray[np.float64]:
+    forecasts = _as_float_array(name, values)
+    if forecasts.ndim != 2:
+        raise ValueError(f"{name} must be 2-D")
+    if forecasts.shape[0] == 0:
+        raise ValueError(f"{name} must contain at least one time")
+    if forecasts.shape[1] == 0:
+        raise ValueError(f"{name} must contain at least one forecast value per time")
+    if nan_policy not in ("raise", "omit"):
+        raise ValueError("nan_policy must be either 'raise' or 'omit'")
+    if np.isinf(forecasts).any():
+        raise ValueError(f"{name} must not contain infinite values")
+
+    rows_with_nan = np.isnan(forecasts).any(axis=1)
+    if nan_policy == "raise" and rows_with_nan.any():
+        raise ValueError(f"{name} must not contain NaN values")
+    if nan_policy == "omit":
+        forecasts = forecasts[~rows_with_nan]
+    if forecasts.shape[0] == 0:
+        raise ValueError("no observations remain after applying nan_policy")
+    return forecasts
+
+
 def _as_float_array(name: str, values: ArrayLike) -> NDArray[np.float64]:
     try:
         return np.asarray(values, dtype=float)
